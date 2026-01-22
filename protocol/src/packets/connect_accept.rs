@@ -2,8 +2,8 @@ use anyhow::Context;
 use std::cmp::min;
 
 use super::Packet;
-use crate::protocol::codec::reader::PacketReader;
-use crate::protocol::codec::writer::PacketWriter;
+use crate::codec::reader::PacketReader;
+use crate::codec::writer::PacketWriter;
 
 #[derive(Debug)]
 pub struct ConnectAcceptPacket {
@@ -58,9 +58,7 @@ impl Packet for ConnectAcceptPacket {
                 ));
             }
 
-            reader
-                .read_bytes(length)
-                .context("read challenge bytes")?;
+            reader.read_bytes(length).context("read challenge bytes")?;
 
             Some(Vec::from(&reader.as_slice()[..length]))
         } else {
@@ -82,12 +80,16 @@ impl Packet for ConnectAcceptPacket {
         }
 
         let mut size = 1; // null bits
-        
+
         if let Some(challenge) = &self.password_challenge {
             let len = min(challenge.len(), 64) as u32;
             size += varint_len(len) + len as usize;
         }
-        
+
         size
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
     }
 }

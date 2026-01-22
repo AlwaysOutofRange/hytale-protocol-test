@@ -1,24 +1,26 @@
+use crate::core::connection_state::ConnectionState;
 use crate::error::Result;
-use crate::protocol::packets::connect::ConnectPacket;
-use crate::protocol::packets::disconnect::{DisconnectPacket, DisconnectType};
-use crate::protocol::packets::{ConnectAcceptPacket, Packet};
-use crate::server::core::connection_state::ConnectionState;
-use crate::server::net::client::Client;
+use crate::net::client::Client;
+use protocol::PacketRegistry;
+use protocol::config::PROTOCOL_HASH;
+use protocol::packets::ConnectAcceptPacket;
+use protocol::packets::connect::ConnectPacket;
+use protocol::packets::disconnect::{DisconnectPacket, DisconnectType};
 
 use tracing::{debug, error, info};
 
 pub struct ClientHandler {
     client: Client,
-    max_packet_size: usize,
     state: ConnectionState,
+    packet_registry: PacketRegistry,
 }
 
 impl ClientHandler {
-    pub fn new(connection: quinn::Connection, max_packet_size: usize) -> Self {
+    pub fn new(connection: quinn::Connection) -> Self {
         Self {
             client: Client::new(connection),
-            max_packet_size,
             state: ConnectionState::Handshake,
+            packet_registry: PacketRegistry::new(),
         }
     }
 
@@ -31,15 +33,14 @@ impl ClientHandler {
             match self.state {
                 ConnectionState::Handshake => {
                     debug!("Waiting for handshake packet...");
-                    let packet_frame =
-                        crate::server::net::packet::PacketFrame::read_from_quinn(&mut recv)
-                            .await
-                            .map_err(|e| {
-                                crate::error::ServerError::Disconnected(format!(
-                                    "Failed to read packet: {}",
-                                    e
-                                ))
-                            })?;
+                    let packet_frame = crate::net::packet::PacketFrame::read_from_quinn(&mut recv)
+                        .await
+                        .map_err(|e| {
+                            crate::error::ServerError::Disconnected(format!(
+                                "Failed to read packet: {}",
+                                e
+                            ))
+                        })?;
 
                     if packet_frame.packet_id != 0 {
                         return Err(crate::error::ServerError::Protocol(format!(
@@ -48,21 +49,30 @@ impl ClientHandler {
                         )));
                     }
 
-                    let connect_packet = ConnectPacket::deserialize(&packet_frame.data)
+                    let packet = self
+                        .packet_registry
+                        .deserialize_packet(packet_frame.packet_id, &packet_frame.data)
                         .map_err(|e| crate::error::ServerError::Protocol(e.to_string()))?;
+                    let connect_packet = packet
+                        .as_any()
+                        .downcast_ref::<ConnectPacket>()
+                        .ok_or_else(|| {
+                            crate::error::ServerError::Protocol(
+                                "Expected ConnectPacket".to_string(),
+                            )
+                        })?;
 
                     // Validate protocol hash
-                    if connect_packet.protocol_hash != crate::config::PROTOCOL_HASH {
+                    if connect_packet.protocol_hash != PROTOCOL_HASH {
                         error!(
                             "Client sent invalid protocol hash: {}",
                             connect_packet.protocol_hash
                         );
                         let disconnect = DisconnectPacket {
-                            reason_present: true,
-                            reason: String::from("Invalid protocol version"),
+                            reason: Some(String::from("Invalid protocol version")),
                             disconnect_type: DisconnectType::Disconnect,
                         };
-                        crate::server::net::packet::write_packet_trait(&mut send, &disconnect)
+                        crate::net::packet::write_packet_trait(&mut send, &disconnect)
                             .await
                             .map_err(|e| {
                                 crate::error::ServerError::Io(std::io::Error::new(
@@ -77,11 +87,10 @@ impl ClientHandler {
                     if connect_packet.username.is_empty() || connect_packet.uuid.is_empty() {
                         error!("Client username or uuid is empty or invalid",);
                         let disconnect = DisconnectPacket {
-                            reason_present: true,
-                            reason: String::from("Invalid Connect Packet"),
+                            reason: Some(String::from("Invalid Connect Packet")),
                             disconnect_type: DisconnectType::Disconnect,
                         };
-                        crate::server::net::packet::write_packet_trait(&mut send, &disconnect)
+                        crate::net::packet::write_packet_trait(&mut send, &disconnect)
                             .await
                             .map_err(|e| {
                                 crate::error::ServerError::Io(std::io::Error::new(
@@ -101,7 +110,7 @@ impl ClientHandler {
                     let connect_accept = ConnectAcceptPacket {
                         password_challenge: None,
                     };
-                    crate::server::net::packet::write_packet_trait(&mut send, &connect_accept)
+                    crate::net::packet::write_packet_trait(&mut send, &connect_accept)
                         .await
                         .map_err(|e| {
                             crate::error::ServerError::Io(std::io::Error::new(
@@ -118,16 +127,14 @@ impl ClientHandler {
                 }
                 ConnectionState::Connected => {
                     debug!("Waiting for packets in connected state...");
-                    let packet_frame =
-                        crate::server::net::packet::PacketFrame::read_from_quinn(&mut recv)
-                            .await
-                            .map_err(|e| {
-                                crate::error::ServerError::Disconnected(format!(
-                                    "Failed to read packet: {}",
-                                    e
-                                ))
-                            })?;
-
+                    let packet_frame = crate::net::packet::PacketFrame::read_from_quinn(&mut recv)
+                        .await
+                        .map_err(|e| {
+                            crate::error::ServerError::Disconnected(format!(
+                                "Failed to read packet: {}",
+                                e
+                            ))
+                        })?;
 
                     match packet_frame.packet_id {
                         _ => {

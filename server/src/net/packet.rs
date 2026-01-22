@@ -1,5 +1,6 @@
 use crate::error::Result;
 use async_std::io::ReadExt;
+use protocol::packets::Packet;
 use std::io::Cursor;
 
 #[derive(Debug)]
@@ -132,7 +133,7 @@ impl PacketFrame {
     }
 }
 
-pub async fn write_packet_trait<P: crate::protocol::packets::Packet>(
+pub async fn write_packet_trait<P: Packet>(
     stream: &mut quinn::SendStream,
     packet: &P,
 ) -> Result<()> {

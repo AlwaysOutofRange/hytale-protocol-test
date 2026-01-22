@@ -1,5 +1,5 @@
-use crate::protocol::codec::reader::PacketReader;
-use crate::protocol::codec::writer::PacketWriter;
+use crate::codec::reader::PacketReader;
+use crate::codec::writer::PacketWriter;
 use anyhow::Context;
 
 #[derive(Debug, Clone, Copy)]
@@ -77,32 +77,27 @@ impl super::Packet for ConnectPacket {
     }
 
     fn compute_size(&self) -> usize {
-        fn varint_len(value: u32) -> usize {
-            match value {
-                0..=0x7F => 1,
-                0x80..=0x3FFF => 2,
-                0x4000..=0x1FFFFF => 3,
-                0x200000..=0xFFFFFFF => 4,
-                _ => 5,
-            }
-        }
         let mut size = 0;
         // protocol_hash
         let hash_len = self.protocol_hash.len() as u32;
-        size += varint_len(hash_len) + hash_len as usize;
+        size += super::varint_len(hash_len) + hash_len as usize;
         // client_type
         size += 1;
         // uuid (16 bytes)
         size += 16;
         // language
         let lang_len = self.language.len() as u32;
-        size += varint_len(lang_len) + lang_len as usize;
+        size += super::varint_len(lang_len) + lang_len as usize;
         // identity_token
         let token_len = self.identity_token.len() as u32;
-        size += varint_len(token_len) + token_len as usize;
+        size += super::varint_len(token_len) + token_len as usize;
         // username
         let username_len = self.username.len() as u32;
-        size += varint_len(username_len) + username_len as usize;
+        size += super::varint_len(username_len) + username_len as usize;
         size
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
     }
 }

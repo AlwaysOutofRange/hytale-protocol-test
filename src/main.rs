@@ -1,11 +1,7 @@
 #![allow(dead_code)]
 
-mod config;
-mod error;
-mod protocol;
-mod server;
-
-use crate::server::core::quic_server::QuicServerBuilder;
+use server::QuicServerBuilder;
+use server::config;
 
 /*
 Frame Structure:
@@ -18,7 +14,7 @@ Large packets are using zstd compression.
 They are marked with a IS_COMPRESSED flag in the class definition.
 */
 
-fn main() -> error::Result<()> {
+fn main() -> server::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .with_target(false)

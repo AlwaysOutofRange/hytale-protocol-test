@@ -1,9 +1,8 @@
-[package]
-name = "hytale-protocol-test"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+resolver = "2"
+members = ["protocol", "server"]
 
-[dependencies]
+[workspace.dependencies]
 thiserror = "1.0"
 async-std = "1.12"
 anyhow = "1"
@@ -12,3 +11,14 @@ rcgen = "0.13"
 rustls = { version = "0.23", features = ["ring"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[package]
+name = "hytale-protocol-test"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+protocol = { path = "./protocol" }
+server = { path = "./server" }
+async-std = { workspace = true }
+tracing-subscriber = { workspace = true }

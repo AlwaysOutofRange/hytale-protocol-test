@@ -3,6 +3,7 @@ use crate::error::Result;
 use std::sync::Arc;
 use tracing::info;
 
+#[allow(dead_code)]
 pub struct QuicServer {
     config: ServerConfig,
     endpoint: quinn::Endpoint,
@@ -43,14 +44,13 @@ impl QuicServer {
     }
 
     pub async fn run(&self) -> Result<()> {
-        use crate::server::net::client_handler::ClientHandler;
+        use crate::net::client_handler::ClientHandler;
 
         while let Some(connecting) = self.endpoint.accept().await {
-            let config = self.config.clone();
             async_std::task::spawn(async move {
                 match connecting.await {
                     Ok(conn) => {
-                        let handler = ClientHandler::new(conn, config.max_packet_size);
+                        let handler = ClientHandler::new(conn);
                         if let Err(err) = handler.run().await {
                             tracing::error!("Client handler error: {}", err);
                         }
