@@ -1,0 +1,14 @@
+[package]
+name = "hytale-protocol-test"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+thiserror = "1.0"
+async-std = "1.12"
+anyhow = "1"
+quinn = { version = "0.11", default-features = false, features = ["runtime-async-std", "rustls-ring"] }
+rcgen = "0.13"
+rustls = { version = "0.23", features = ["ring"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
