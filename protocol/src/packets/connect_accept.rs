@@ -47,10 +47,10 @@ impl Packet for ConnectAcceptPacket {
         let null_bits = reader.read_u8().context("read null bits")?;
 
         let password_challenge = if (null_bits & 1) != 0 {
-            // Read array length
+            
             let length = reader.read_varint().context("read challenge length")? as usize;
 
-            // Validate length
+            
             if length > 64 {
                 return Err(anyhow::anyhow!(
                     "PasswordChallenge exceeds max length 64, got {}",
@@ -79,7 +79,7 @@ impl Packet for ConnectAcceptPacket {
             }
         }
 
-        let mut size = 1; // null bits
+        let mut size = 1; 
 
         if let Some(challenge) = &self.password_challenge {
             let len = min(challenge.len(), 64) as u32;

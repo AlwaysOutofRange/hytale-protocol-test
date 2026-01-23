@@ -34,7 +34,7 @@ impl Packet for DisconnectPacket {
     fn serialize(&self, buffer: &mut Vec<u8>) {
         let mut writer = PacketWriter::new();
 
-        // Java format: Byte 0 = null bits (bit 0 = 1 if reason is present)
+        
         if self.reason.is_some() {
             writer.write_u8(1);
         } else {
@@ -52,17 +52,17 @@ impl Packet for DisconnectPacket {
     fn deserialize(buffer: &[u8]) -> anyhow::Result<Self> {
         let mut reader = PacketReader::new(buffer);
 
-        // Read null bits byte
+        
         let null_bits = reader.read_u8().context("read null bits")?;
 
-        // Read disconnect type
+        
         let disconnect_type = match reader.read_u8().context("read disconnect type")? {
             0 => DisconnectType::Disconnect,
             1 => DisconnectType::Crash,
             other => return Err(anyhow::anyhow!("invalid disconnect type value: {}", other)),
         };
 
-        // Read reason if present (nullBits & 1 != 0)
+        
         let reason = if (null_bits & 1) != 0 {
             Some(reader.read_string().context("read reason")?)
         } else {

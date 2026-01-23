@@ -3,16 +3,7 @@
 use server::QuicServerBuilder;
 use server::config;
 
-/*
-Frame Structure:
-+----------------+----------------+------------------+
-| Length (4 bytes) | Packet ID (4 bytes) | Payload (variable) |
-+----------------+----------------+------------------+
-Minimum Length: 8 bytes (Length + Packet ID)
 
-Large packets are using zstd compression.
-They are marked with a IS_COMPRESSED flag in the class definition.
-*/
 
 fn main() -> server::Result<()> {
     tracing_subscriber::fmt()

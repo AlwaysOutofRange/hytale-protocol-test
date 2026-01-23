@@ -39,7 +39,7 @@ impl super::Packet for ConnectPacket {
 
     fn serialize(&self, buffer: &mut Vec<u8>) {
         let mut writer = PacketWriter::new();
-        // Write fields in the order they are parsed
+        
         writer.write_protocol_hash(&self.protocol_hash).unwrap();
         writer.write_u8(self.client_type as u8);
         writer.write_uuid(&self.uuid).unwrap();
@@ -78,20 +78,20 @@ impl super::Packet for ConnectPacket {
 
     fn compute_size(&self) -> usize {
         let mut size = 0;
-        // protocol_hash
+        
         let hash_len = self.protocol_hash.len() as u32;
         size += super::varint_len(hash_len) + hash_len as usize;
-        // client_type
+        
         size += 1;
-        // uuid (16 bytes)
+        
         size += 16;
-        // language
+        
         let lang_len = self.language.len() as u32;
         size += super::varint_len(lang_len) + lang_len as usize;
-        // identity_token
+        
         let token_len = self.identity_token.len() as u32;
         size += super::varint_len(token_len) + token_len as usize;
-        // username
+        
         let username_len = self.username.len() as u32;
         size += super::varint_len(username_len) + username_len as usize;
         size

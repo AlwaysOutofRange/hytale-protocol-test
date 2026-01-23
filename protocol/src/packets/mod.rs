@@ -13,7 +13,7 @@ pub trait Packet: Send + Sync + std::any::Any {
     fn as_any(&self) -> &dyn std::any::Any;
 }
 
-// Util function varint_len
+
 pub fn varint_len(value: u32) -> usize {
     match value {
         0..=0x7F => 1,
@@ -24,7 +24,7 @@ pub fn varint_len(value: u32) -> usize {
     }
 }
 
-// Re-export individual packets
+
 pub use connect::ConnectPacket;
 pub use connect_accept::ConnectAcceptPacket;
 pub use disconnect::DisconnectPacket;

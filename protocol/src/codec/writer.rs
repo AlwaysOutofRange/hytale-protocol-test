@@ -73,20 +73,20 @@ impl PacketWriter {
         Ok(())
     }
 
-    /// Writes a protocol hash in the most appropriate format
-    /// If the hash is exactly 64 hex characters, writes it as a fixed string
-    /// Otherwise writes it as a regular varint-length string
+    
+    
+    
     pub fn write_protocol_hash(&mut self, value: &str) -> Result<()> {
         if value.len() == 64 && Self::is_ascii_hex(value.as_bytes()) {
-            // Write as fixed 64-character hex string
+            
             self.write_fixed_string(value, 64)
         } else {
-            // Write as regular varint-length string
+            
             self.write_string(value)
         }
     }
 
-    /// Checks if bytes are valid ASCII hex characters (0-9, a-f, A-F)
+    
     pub fn is_ascii_hex(bytes: &[u8]) -> bool {
         bytes.iter().all(|b: &u8| b.is_ascii_hexdigit())
     }

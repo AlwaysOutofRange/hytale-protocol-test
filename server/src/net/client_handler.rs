@@ -62,7 +62,7 @@ impl ClientHandler {
                             )
                         })?;
 
-                    // Validate protocol hash
+                    
                     if connect_packet.protocol_hash != PROTOCOL_HASH {
                         error!(
                             "Client sent invalid protocol hash: {}",
@@ -106,7 +106,7 @@ impl ClientHandler {
                         connect_packet.username, connect_packet.uuid
                     );
 
-                    // Send connect accept
+                    
                     let connect_accept = ConnectAcceptPacket {
                         password_challenge: None,
                     };
@@ -139,7 +139,7 @@ impl ClientHandler {
                     match packet_frame.packet_id {
                         _ => {
                             debug!("Received packet with id: {}", packet_frame.packet_id);
-                            // Handle other packets here
+                            
                         }
                     }
                 }

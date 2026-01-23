@@ -12,7 +12,7 @@ impl PacketRegistry {
             packet_constructors: HashMap::new(),
         };
 
-        // Register known packets
+        
         registry.register::<crate::packets::ConnectPacket>(0);
         registry.register::<crate::packets::DisconnectPacket>(1);
         registry.register::<crate::packets::ConnectAcceptPacket>(14);
